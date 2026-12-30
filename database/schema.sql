@@ -1,0 +1,68 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ username TEXT UNIQUE NOT NULL,
+ password_hash TEXT NOT NULL,
+ full_name TEXT NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('Admin','Manager','Staff')),
+ active INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS dining_tables (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ table_name TEXT UNIQUE NOT NULL,
+ capacity INTEGER NOT NULL DEFAULT 4,
+ status TEXT NOT NULL DEFAULT 'Available'
+ CHECK(status IN ('Available','Occupied','Reserved'))
+);
+CREATE TABLE IF NOT EXISTS categories (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT UNIQUE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS menu_items (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ category_id INTEGER NOT NULL REFERENCES categories(id),
+ name TEXT NOT NULL,
+ description TEXT DEFAULT '',
+ price INTEGER NOT NULL CHECK(price >= 0),
+ image_url TEXT DEFAULT '',
+ available INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS orders (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ table_id INTEGER NOT NULL REFERENCES dining_tables(id),
+ staff_id INTEGER REFERENCES users(id),
+ status TEXT NOT NULL DEFAULT 'Open'
+ CHECK(status IN ('Open','Sent','Preparing','Ready','Served','Paid','Cancelled')),
+ guest_count INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ closed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS order_items (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ order_id INTEGER NOT NULL REFERENCES orders(id),
+ menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
+ item_name TEXT NOT NULL,
+ unit_price INTEGER NOT NULL,
+ quantity INTEGER NOT NULL CHECK(quantity > 0),
+ note TEXT DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'New'
+ CHECK(status IN ('New','Preparing','Ready','Served','Cancelled'))
+);
+CREATE TABLE IF NOT EXISTS payments (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ order_id INTEGER NOT NULL REFERENCES orders(id),
+ subtotal INTEGER NOT NULL,
+ discount INTEGER NOT NULL DEFAULT 0,
+ service_fee INTEGER NOT NULL DEFAULT 0,
+ vat INTEGER NOT NULL DEFAULT 0,
+ total INTEGER NOT NULL,
+ method TEXT NOT NULL,
+ paid_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS audit_logs (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER,
+ action TEXT NOT NULL,
+ detail TEXT DEFAULT '',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
