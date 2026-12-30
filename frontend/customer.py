@@ -7,6 +7,58 @@ from chatbot.assistant import render_chatbot
 
 def render_customer():
     render_chatbot()
+
+    st.markdown("""
+    <style>
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background-color: #FFF8ED !important;
+        color: #30251F !important;
+    }
+
+    .stApp h1,
+    .stApp h2,
+    .stApp h3,
+    .stApp h4,
+    .stApp p,
+    .stApp span,
+    .stApp label,
+    .stApp li,
+    .stApp div,
+    [data-testid="stMarkdownContainer"] {
+        color: #30251F !important;
+    }
+
+    .stApp strong,
+    .stApp b {
+        color: #30251F !important;
+        font-weight: 700 !important;
+    }
+
+    .stApp input,
+    .stApp textarea,
+    .stApp select {
+        background-color: #FFFFFF !important;
+        color: #30251F !important;
+        border: 1px solid #C8BBA8 !important;
+    }
+
+    .stApp button {
+        background-color: #176B50 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px;
+    }
+
+    .stApp button * {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-hotpot_chat_widget {
+        background-color: #FFF8ED !important;
+        color: #30251F !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
     st.markdown("""
     <div style="text-align:center;padding:20px 0">
         <h1 style="color:#762C28;font-size:42px">火锅 · HOTPOT MENU</h1>
