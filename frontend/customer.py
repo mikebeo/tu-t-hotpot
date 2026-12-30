@@ -6,31 +6,31 @@ from chatbot.assistant import render_chatbot
 
 
 def render_customer():
-    # Giao diện riêng cho trang khách hàng
+
     st.markdown("""
     <style>
-    /* Nền và chữ chính */
-    .stApp,
-    [data-testid="stAppViewContainer"],
-    [data-testid="stMain"] {
+    /* Nền nội dung chính */
+    [data-testid="stMain"],
+    [data-testid="stAppViewContainer"] {
         background-color: #FFF8ED !important;
         color: #30251F !important;
     }
 
-    /* Tiêu đề và nội dung */
+    /* Chữ trong nội dung chính */
     [data-testid="stMain"] h1,
     [data-testid="stMain"] h2,
     [data-testid="stMain"] h3,
     [data-testid="stMain"] h4,
     [data-testid="stMain"] p,
+    [data-testid="stMain"] span,
     [data-testid="stMain"] label,
     [data-testid="stMain"] li,
-    [data-testid="stMain"] span,
-    [data-testid="stMain"] .stMarkdown {
-        color: #30251F;
+    [data-testid="stMain"] strong,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] {
+        color: #30251F !important;
     }
 
-    /* Chữ phụ */
+    /* Chữ mô tả */
     [data-testid="stMain"] [data-testid="stCaptionContainer"] {
         color: #66564B !important;
     }
@@ -43,10 +43,13 @@ def render_customer():
         border: 1px solid #C8BBA8 !important;
     }
 
+    /* Hộp chọn */
+    [data-testid="stMain"] [data-baseweb="select"] * {
+        color: #30251F !important;
+    }
+
     /* Nút bấm */
-    [data-testid="stMain"] .stButton button,
-    [data-testid="stMain"] button[kind="primary"],
-    [data-testid="stMain"] button[kind="secondary"] {
+    [data-testid="stMain"] .stButton button {
         background-color: #176B50 !important;
         color: #FFFFFF !important;
         border: 1px solid #176B50 !important;
@@ -54,8 +57,8 @@ def render_customer():
         font-weight: 700 !important;
     }
 
-    [data-testid="stMain"] button p,
-    [data-testid="stMain"] button span {
+    [data-testid="stMain"] .stButton button p,
+    [data-testid="stMain"] .stButton button span {
         color: #FFFFFF !important;
     }
 
@@ -71,24 +74,24 @@ def render_customer():
         border-color: #DCCDB9 !important;
     }
 
-    /* Tiêu đề thương hiệu */
-    .customer-brand h1 {
-        color: #FFFFFF !important;
+    /* Tiêu đề nhà hàng */
+    .customer-brand h1,
+    .customer-brand p {
+        color: #30251F !important;
     }
 
-    .customer-brand p {
-        color: #F2E6D5 !important;
+    /* Chatbot */
+    [data-testid="stMain"] [class*="chat"] {
+        color: #30251F !important;
     }
     </style>
     """, unsafe_allow_html=True)
 
-    # Chatbot
     render_chatbot()
 
-    # Tiêu đề nhà hàng
     st.markdown("""
     <div class="customer-brand"
-         style="background:#263D32;
+         style="background:#EDE2D0;
                 padding:24px 15px;
                 border-radius:14px;
                 text-align:center;
@@ -114,11 +117,7 @@ def render_customer():
         return
 
     categories = ["Tất cả"] + sorted(set(i["category"] for i in items))
-
-    category = st.selectbox(
-        "Danh mục món ăn",
-        categories
-    )
+    category = st.selectbox("Danh mục món ăn", categories)
 
     products = items if category == "Tất cả" else [
         i for i in items if i["category"] == category
@@ -127,7 +126,6 @@ def render_customer():
     if "customer_cart" not in st.session_state:
         st.session_state.customer_cart = {}
 
-    # Danh sách món ăn
     for product in products:
         with st.container(border=True):
             c1, c2 = st.columns([3, 1])
@@ -138,10 +136,7 @@ def render_customer():
                 st.write(f"**{product['price']:,} VND**")
 
             with c2:
-                if st.button(
-                    "＋ Thêm",
-                    key=f"add_{product['id']}"
-                ):
+                if st.button("＋ Thêm", key=f"add_{product['id']}"):
                     cart = st.session_state.customer_cart
                     pid = product["id"]
 
@@ -155,7 +150,6 @@ def render_customer():
                     cart[pid]["quantity"] += 1
                     st.rerun()
 
-    # Giỏ hàng
     st.divider()
     st.header("🛒 Giỏ hàng")
 
@@ -203,7 +197,6 @@ def render_customer():
 
     st.metric("Tổng tiền", f"{subtotal:,.0f} VND")
 
-    # Thông tin đặt món
     st.divider()
     st.header("📋 Thông tin đặt món")
 
@@ -217,29 +210,16 @@ def render_customer():
         st.warning("Hiện không còn bàn trống.")
         return
 
-    table_map = {
-        t["table_name"]: t for t in tables
-    }
+    table_map = {t["table_name"]: t for t in tables}
 
-    selected_table = st.selectbox(
-        "Chọn bàn",
-        list(table_map)
-    )
-
-    guests = st.number_input(
-        "Số khách",
-        min_value=1,
-        max_value=30,
-        value=2
-    )
+    selected_table = st.selectbox("Chọn bàn", list(table_map))
+    guests = st.number_input("Số khách", 1, 30, 2)
 
     customer_name = st.text_input("Tên khách hàng")
     customer_phone = st.text_input("Số điện thoại")
 
-    if st.button(
-        "🍲 XÁC NHẬN ĐẶT MÓN",
-        use_container_width=True
-    ):
+    if st.button("🍲 XÁC NHẬN ĐẶT MÓN", use_container_width=True):
+
         if not customer_name.strip() or not customer_phone.strip():
             st.error("Vui lòng nhập tên và số điện thoại.")
             return
@@ -285,9 +265,7 @@ def render_customer():
                     )
 
                 conn.execute(
-                    """UPDATE dining_tables
-                    SET status='Occupied'
-                    WHERE id=?""",
+                    "UPDATE dining_tables SET status='Occupied' WHERE id=?",
                     (table["id"],)
                 )
 
@@ -296,10 +274,7 @@ def render_customer():
             st.session_state.customer_cart = {}
             st.session_state.customer_order_id = order_id
 
-            st.success(
-                f"Đặt món thành công! Mã đơn hàng: #{order_id}"
-            )
-
+            st.success(f"Đặt món thành công! Mã đơn hàng: #{order_id}")
             st.balloons()
 
         except Exception as e:
