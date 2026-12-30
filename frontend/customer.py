@@ -2,16 +2,14 @@
 import streamlit as st
 from database.connection import query_all, get_connection
 from backend.menu_service import menu_data
-from backend.order_service import add_item
 from chatbot.assistant import render_chatbot
 
 
 def render_customer():
-    render_chatbot()
-
+    # Giao diện riêng cho trang khách hàng
     st.markdown("""
     <style>
-    /* Main background */
+    /* Nền và chữ chính */
     .stApp,
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"] {
@@ -19,111 +17,89 @@ def render_customer():
         color: #30251F !important;
     }
 
-    /* Main text */
-    .stApp h1,
-    .stApp h2,
-    .stApp h3,
-    .stApp h4,
-    .stApp p,
-    .stApp span,
-    .stApp label,
-    .stApp li,
-    [data-testid="stMarkdownContainer"] {
-        color: #30251F !important;
+    /* Tiêu đề và nội dung */
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] li,
+    [data-testid="stMain"] span,
+    [data-testid="stMain"] .stMarkdown {
+        color: #30251F;
     }
 
-    /* Branding */
-    .stApp h1 {
-    color: #FFFFFF !important;
-}
+    /* Chữ phụ */
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] {
+        color: #66564B !important;
+    }
 
-/* White branding text */
-.stApp [data-testid="stMarkdownContainer"] h1 {
-    color: #FFFFFF !important;
-}
-
-/* White restaurant subtitle */
-.stApp [data-testid="stMarkdownContainer"] p {
-    color: #FFFFFF !important;
-}
-
-/* White Admin login */
-[data-testid="stSidebar"] *,
-[data-testid="stExpander"] * {
-    color: #FFFFFF !important;
-}
-
-    /* Bold text */
-    .stApp strong,
-    .stApp b {
+    /* Ô nhập liệu */
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] textarea {
+        background-color: #FFFFFF !important;
         color: #30251F !important;
+        border: 1px solid #C8BBA8 !important;
+    }
+
+    /* Nút bấm */
+    [data-testid="stMain"] .stButton button,
+    [data-testid="stMain"] button[kind="primary"],
+    [data-testid="stMain"] button[kind="secondary"] {
+        background-color: #176B50 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #176B50 !important;
+        border-radius: 9px !important;
         font-weight: 700 !important;
     }
 
-    /* Sidebar and Admin login */
-    [data-testid="stSidebar"],
-    [data-testid="stSidebar"] *,
-    [data-testid="stExpander"],
-    [data-testid="stExpander"] * {
-        color: #30251F !important;
-    }
-
-    /* Input fields */
-    .stApp input,
-    .stApp textarea,
-    .stApp select,
-    .stApp [data-baseweb="select"] {
-        background-color: #FFFFFF !important;
-        color: #30251F !important;
-        border-color: #C8BBA8 !important;
-    }
-
-    /* Buttons */
-    .stApp button {
-        background-color: #176B50 !important;
-        color: #FFFFFF !important;
-        border-radius: 8px !important;
-        border: 1px solid #176B50 !important;
-    }
-
-    .stApp button * {
+    [data-testid="stMain"] button p,
+    [data-testid="stMain"] button span {
         color: #FFFFFF !important;
     }
 
-    /* Chatbot */
-    .st-key-hotpot_chat_widget {
-        background-color: #FFF8ED !important;
-        color: #30251F !important;
+    /* Khung món ăn và giỏ hàng */
+    [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFCF6 !important;
+        border-color: #E5D8C5 !important;
+        border-radius: 12px !important;
     }
 
+    /* Đường phân cách */
+    [data-testid="stMain"] hr {
+        border-color: #DCCDB9 !important;
+    }
+
+    /* Tiêu đề thương hiệu */
+    .customer-brand h1 {
+        color: #FFFFFF !important;
+    }
+
+    .customer-brand p {
+        color: #F2E6D5 !important;
+    }
     </style>
     """, unsafe_allow_html=True)
 
-    # Restaurant branding
+    # Chatbot
+    render_chatbot()
+
+    # Tiêu đề nhà hàng
     st.markdown("""
-    <div style="
-        text-align:center;
-        padding:20px 0;
-        color:#30251F;
-    ">
-        <h1 style="
-            color:#762C28 !important;
-            font-size:42px;
-            font-weight:800;
-        ">
+    <div class="customer-brand"
+         style="background:#263D32;
+                padding:24px 15px;
+                border-radius:14px;
+                text-align:center;
+                margin-bottom:25px;">
+        <h1 style="font-size:38px;margin-bottom:5px;">
             火锅 · HOTPOT MENU
         </h1>
-        <p style="
-            color:#30251F !important;
-            font-size:18px;
-            font-weight:700;
-        ">
+        <p style="margin:0;font-weight:600;">
             ASIAN HOTPOT RESTAURANT
         </p>
-        <p style="
-            color:#66564B !important;
-            font-size:14px;
-        ">
+        <p style="margin-top:6px;font-size:14px;">
             Fresh ingredients · Authentic Asian flavors
         </p>
     </div>
@@ -137,9 +113,7 @@ def render_customer():
         st.warning("Hiện chưa có món ăn.")
         return
 
-    categories = ["Tất cả"] + sorted(
-        set(i["category"] for i in items)
-    )
+    categories = ["Tất cả"] + sorted(set(i["category"] for i in items))
 
     category = st.selectbox(
         "Danh mục món ăn",
@@ -153,7 +127,7 @@ def render_customer():
     if "customer_cart" not in st.session_state:
         st.session_state.customer_cart = {}
 
-    # Menu products
+    # Danh sách món ăn
     for product in products:
         with st.container(border=True):
             c1, c2 = st.columns([3, 1])
@@ -181,6 +155,7 @@ def render_customer():
                     cart[pid]["quantity"] += 1
                     st.rerun()
 
+    # Giỏ hàng
     st.divider()
     st.header("🛒 Giỏ hàng")
 
@@ -190,7 +165,6 @@ def render_customer():
         st.info("Bạn chưa chọn món nào.")
         return
 
-    # Cart items
     for pid, item in list(cart.items()):
         with st.container(border=True):
             st.write(f"**{item['name']}**")
@@ -214,10 +188,7 @@ def render_customer():
                 )
 
             with c3:
-                if st.button(
-                    "Xóa",
-                    key=f"remove_{pid}"
-                ):
+                if st.button("Xóa", key=f"remove_{pid}"):
                     del cart[pid]
                     st.rerun()
 
@@ -230,21 +201,16 @@ def render_customer():
         for item in cart.values()
     )
 
-    st.metric(
-        "Tổng tiền",
-        f"{subtotal:,.0f} VND"
-    )
+    st.metric("Tổng tiền", f"{subtotal:,.0f} VND")
 
+    # Thông tin đặt món
     st.divider()
     st.header("📋 Thông tin đặt món")
 
     tables = query_all(
-        """
-        SELECT *
-        FROM dining_tables
+        """SELECT * FROM dining_tables
         WHERE status='Available'
-        ORDER BY id
-        """
+        ORDER BY id"""
     )
 
     if not tables:
@@ -262,30 +228,20 @@ def render_customer():
 
     guests = st.number_input(
         "Số khách",
-        1,
-        30,
-        2
+        min_value=1,
+        max_value=30,
+        value=2
     )
 
-    customer_name = st.text_input(
-        "Tên khách hàng"
-    )
-
-    customer_phone = st.text_input(
-        "Số điện thoại"
-    )
+    customer_name = st.text_input("Tên khách hàng")
+    customer_phone = st.text_input("Số điện thoại")
 
     if st.button(
         "🍲 XÁC NHẬN ĐẶT MÓN",
         use_container_width=True
     ):
-        if (
-            not customer_name.strip()
-            or not customer_phone.strip()
-        ):
-            st.error(
-                "Vui lòng nhập tên và số điện thoại."
-            )
+        if not customer_name.strip() or not customer_phone.strip():
+            st.error("Vui lòng nhập tên và số điện thoại.")
             return
 
         table = table_map[selected_table]
@@ -293,11 +249,9 @@ def render_customer():
         try:
             with get_connection() as conn:
                 cur = conn.execute(
-                    """
-                    INSERT INTO orders
+                    """INSERT INTO orders
                     (table_id, staff_id, guest_count, status)
-                    VALUES (?, NULL, ?, 'Sent')
-                    """,
+                    VALUES (?, NULL, ?, 'Sent')""",
                     (table["id"], int(guests))
                 )
 
@@ -305,11 +259,8 @@ def render_customer():
 
                 for pid, item in cart.items():
                     menu_item = conn.execute(
-                        """
-                        SELECT name, price
-                        FROM menu_items
-                        WHERE id=? AND available=1
-                        """,
+                        """SELECT name, price FROM menu_items
+                        WHERE id=? AND available=1""",
                         (pid,)
                     ).fetchone()
 
@@ -319,19 +270,10 @@ def render_customer():
                         )
 
                     conn.execute(
-                        """
-                        INSERT INTO order_items
-                        (
-                            order_id,
-                            menu_item_id,
-                            item_name,
-                            unit_price,
-                            quantity,
-                            note,
-                            status
-                        )
-                        VALUES (?, ?, ?, ?, ?, ?, 'New')
-                        """,
+                        """INSERT INTO order_items
+                        (order_id, menu_item_id, item_name,
+                         unit_price, quantity, note, status)
+                        VALUES (?, ?, ?, ?, ?, ?, 'New')""",
                         (
                             order_id,
                             pid,
@@ -343,11 +285,9 @@ def render_customer():
                     )
 
                 conn.execute(
-                    """
-                    UPDATE dining_tables
+                    """UPDATE dining_tables
                     SET status='Occupied'
-                    WHERE id=?
-                    """,
+                    WHERE id=?""",
                     (table["id"],)
                 )
 
@@ -363,9 +303,7 @@ def render_customer():
             st.balloons()
 
         except Exception as e:
-            st.error(
-                f"Không thể đặt món: {e}"
-            )
+            st.error(f"Không thể đặt món: {e}")
 
     if st.session_state.get("customer_order_id"):
         st.success(
