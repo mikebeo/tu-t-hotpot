@@ -34,8 +34,24 @@ def render_customer():
 
     /* Branding */
     .stApp h1 {
-        color: #762C28 !important;
-    }
+    color: #FFFFFF !important;
+}
+
+/* White branding text */
+.stApp [data-testid="stMarkdownContainer"] h1 {
+    color: #FFFFFF !important;
+}
+
+/* White restaurant subtitle */
+.stApp [data-testid="stMarkdownContainer"] p {
+    color: #FFFFFF !important;
+}
+
+/* White Admin login */
+[data-testid="stSidebar"] *,
+[data-testid="stExpander"] * {
+    color: #FFFFFF !important;
+}
 
     /* Bold text */
     .stApp strong,
